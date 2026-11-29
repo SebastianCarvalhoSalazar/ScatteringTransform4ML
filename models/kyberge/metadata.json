@@ -1,0 +1,79 @@
+{
+  "format_version": 2,
+  "created_utc": "2026-11-29T22:30:24Z",
+  "model_sha256": "3f1b53439a93c603bd54013bc39f0e5d46c4a998001fc546a37d44ddeabbfc82",
+  "head": "logreg",
+  "classes": [
+    "Lentils",
+    "Oatmeal",
+    "Pearlsugar",
+    "Rice",
+    "Sesameseeds"
+  ],
+  "n_references": 320,
+  "n_components": 200,
+  "n_scattering_features": 5193,
+  "explained_variance": 0.9247253059898466,
+  "k": 1,
+  "C": 1.0,
+  "ood_score": "mahalanobis_pca",
+  "ood_quantile": 0.95,
+  "ood_threshold": 11.705011838835391,
+  "environment": {
+    "python": "3.13.18",
+    "numpy": "2.2.3",
+    "scikit-learn": "1.6.1"
+  },
+  "wst4ml_version": "1.0.0",
+  "config": {
+    "data": {
+      "zip_path": "data/raw/imagedatabase.zip",
+      "dataset": "kyberge",
+      "classes": [
+        "Lentils",
+        "Oatmeal",
+        "Pearlsugar",
+        "Rice",
+        "Sesameseeds"
+      ],
+      "image_size": 200,
+      "test_size": 0.2,
+      "seed": 42,
+      "normalize": "per_image",
+      "augment": "none"
+    },
+    "scattering": {
+      "J": 6,
+      "L": 6,
+      "max_order": 2
+    },
+    "model": {
+      "head": "logreg",
+      "n_components": 200,
+      "C": 1.0,
+      "k": 1,
+      "ood_quantile": 0.95,
+      "calibration_folds": 5
+    },
+    "output_dir": "models/kyberge",
+    "reports_dir": "reports/kyberge",
+    "cache_dir": "data/processed",
+    "n_jobs": 4
+  },
+  "data": {
+    "zip_path": "data/raw/imagedatabase.zip",
+    "zip_sha256": "3e274525d88784f72907d0cfcc442df438787130b8bea4d2fa358d1a7439a100",
+    "dataset": "kyberge"
+  },
+  "split_file": "split.csv",
+  "test_metrics": {
+    "n": 80,
+    "accuracy": 1.0,
+    "balanced_accuracy": 1.0,
+    "macro_f1": 1.0,
+    "accuracy_ci95_wilson": [
+      0.954180263735425,
+      1.0
+    ]
+  }
+}

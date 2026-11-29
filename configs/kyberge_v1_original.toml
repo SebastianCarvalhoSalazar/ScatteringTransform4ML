@@ -1,0 +1,29 @@
+# The original (v1) design, kept for comparison and reproducibility:
+# raw intensities + StandardScaler + PCA(200) + 1-NN cosine. With the exact PCA solver its
+# predictions match the original Scattering2D/ code (verified, see docs/AUDIT.md).
+output_dir = "models/kyberge_v1_original"
+reports_dir = "reports/kyberge_v1_original"
+cache_dir = "data/processed"
+n_jobs = 1
+
+[data]
+zip_path = "data/raw/imagedatabase.zip"
+dataset = "kyberge"
+classes = ["Lentils", "Oatmeal", "Pearlsugar", "Rice", "Sesameseeds"]
+image_size = 200
+test_size = 0.2
+seed = 42
+normalize = "none"
+augment = "none"
+
+[scattering]
+J = 6
+L = 6
+max_order = 2
+
+[model]
+head = "knn"
+n_components = 200
+k = 1
+ood_quantile = 0.95
+calibration_folds = 5

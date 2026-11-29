@@ -1,0 +1,11 @@
+# Runtime pins (versions taken from the original Scattering2D/requirements.txt and
+# verified in this repository with Python 3.13). Install with:  pip install -r requirements.txt -e .
+kymatio==0.3.0
+numpy==2.2.3
+scipy==1.15.2
+scikit-learn==1.6.1
+pandas==2.2.3
+opencv-python-headless==4.11.0.86
+matplotlib==3.10.0
+joblib==1.4.2
+streamlit==1.42.2
