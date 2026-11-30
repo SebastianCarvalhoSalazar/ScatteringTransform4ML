@@ -211,3 +211,19 @@ def evaluate_model(model_dir: str | Path, zip_path: str | None = None) -> dict[s
     images = load_images(zip_path, test["member"], cfg.data.image_size)
     preds = predictor.model.predict_detailed(predictor.features(images))
     return classification_metrics(test["label"].tolist(), [p.label for p in preds], predictor.model.classes_.tolist())
+
+
+def features_cached(cfg: Config, data_sha: str | None = None) -> bool:
+    """True if the scattering features needed by ``train(cfg)`` are already in ``cfg.cache_dir``."""
+    from pathlib import Path as _P
+
+    data_sha = data_sha or file_sha256(cfg.data.zip_path)
+    index = build_index(cfg.data.zip_path, cfg.data.dataset, cfg.data.classes)
+    keys = [cache_key(data_sha, index["member"].tolist(), cfg.scattering, cfg.data.image_size, tag=_norm_tag(cfg))]
+    if cfg.data.augment != "none":
+        keys += [
+            cache_key(data_sha, index["member"].tolist(), cfg.scattering, cfg.data.image_size,
+                      tag=f"dihedral{k}{_norm_tag(cfg)}")
+            for k in range(1, 8)
+        ]
+    return all((_P(cfg.cache_dir) / f"scattering_{k}.npy").exists() for k in keys)

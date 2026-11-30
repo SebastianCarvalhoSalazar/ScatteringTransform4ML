@@ -49,7 +49,8 @@ ScatteringTransform4ML/
 │   ├── experiments.py     # suite de experimentos reproducible → reports/experiments
 │   ├── ui.py              # utilidades de las apps (raíz del proyecto, paleta)
 │   └── cli.py             # wst4ml {train,evaluate,predict,experiment,datasets}
-├── apps/                  # Streamlit: predict_app.py, train_app.py
+├── apps/                  # Streamlit multipágina: app.py + views/{predict,model,train}.py
+├── .streamlit/            # config.toml: tema y opciones del servidor
 ├── configs/               # kyberge.toml (v2), kyberge_v1_original.toml, kth_tips.toml
 ├── data/raw/              # imagedatabase.zip (versionado);  data/processed/ = caché (ignorado)
 ├── models/kyberge/        # model.npz + metadata.json + split.csv (artefacto versionado)
@@ -57,7 +58,7 @@ ScatteringTransform4ML/
 ├── notebooks/             # 01 audio 1D · 02 texturas 2D · 03 digits (históricos, sin modificar)
 ├── tests/                 # pytest: unitarias (sintéticas) + integración (slow)
 ├── scripts/               # capture_screenshots.py (assets del README)
-├── docs/                  # ARCHITECTURE.md, AUDIT.md, assets/
+├── docs/                  # ARCHITECTURE.md, AUDIT.md, FRONTEND_AUDIT.md, assets/
 ├── Dockerfile, Makefile, .github/workflows/ci.yml
 └── pyproject.toml, requirements.txt, requirements-dev.txt
 ```
@@ -68,8 +69,8 @@ ScatteringTransform4ML/
 flowchart TB
     subgraph Interfaces
         CLI[cli.py<br/>wst4ml ...]
-        PA[apps/predict_app.py]
-        TA[apps/train_app.py]
+        PA[apps/app.py · views/predict<br/>views/model]
+        TA[apps/views/train.py]
     end
     subgraph Orquestación
         PL[pipeline.py<br/>train · Predictor · evaluate_model]
@@ -97,7 +98,7 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-    subgraph Entrenamiento ["wst4ml train / train_app"]
+    subgraph Entrenamiento ["wst4ml train / página Entrenar"]
         Z[(data/raw/imagedatabase.zip)] --> I[build_index<br/>member, label]
         I --> SP[split_index<br/>estratificado, seed=42]
         SP --> LI[load_images<br/>decode en memoria → gris → 200×200 → 0..1]
@@ -111,7 +112,7 @@ flowchart LR
         HD & RF & OD --> ART[(models/kyberge<br/>model.npz + metadata.json + split.csv)]
         SP -->|split test| EVA[evaluación única en test] --> REP[(reports/kyberge)]
     end
-    subgraph Inferencia ["wst4ml predict / predict_app / Docker"]
+    subgraph Inferencia ["wst4ml predict / página Clasificar / Docker"]
         UP[bytes / ruta / array] --> PRE[preprocess + normalize] --> SC2[Scattering2D] --> PJ2[proyección NumPy]
         ART -->|np.load allow_pickle=False<br/>+ verificación SHA-256| PJ2
         PJ2 --> L[etiqueta + probabilidades]
@@ -144,7 +145,7 @@ flowchart LR
 | `model.py::FeatureExtractor` | `features.py::ScatteringExtractor` + `model.py::WSTClassifier._fit_projection/project` |
 | `model.py::ImageClassifier` (1-NN coseno) | `WSTClassifier(head="knn", k=1)`; `configs/kyberge_v1_original.toml` |
 | `main.py` | `wst4ml train` / `wst4ml evaluate` |
-| `train_app.py`, `predict_app.py` | `apps/train_app.py`, `apps/predict_app.py` |
+| `train_app.py`, `predict_app.py` | `apps/app.py` (multipágina) con `apps/views/{train,predict,model}.py`; `apps/{train,predict}_app.py` como entradas compatibles |
 | `model/*.pkl`, `train_features.csv` | `models/kyberge/model.npz`, `metadata.json`, `split.csv` |
 | `requirements.txt` (pip freeze) | `pyproject.toml` (rangos) + `requirements.txt` (pins verificados) |
 | `Scattering1D/…ipynb`, `Labs/…ipynb`, `Examples/digits.ipynb` | `notebooks/01_…`, `02_…`, `03_…` (movidos con `git mv`, sin cambios) |

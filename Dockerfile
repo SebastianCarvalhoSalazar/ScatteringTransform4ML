@@ -11,12 +11,15 @@ RUN pip install -r requirements.txt && pip install --no-deps . \
     && useradd --create-home --uid 1000 app
 
 COPY apps ./apps
+COPY .streamlit ./.streamlit
 COPY configs ./configs
 COPY models ./models
 # The dataset is only needed for the "test samples" toggle and for retraining.
 COPY data/raw ./data/raw
+# Experiment figures shown in «Modelo y evaluación» (small; optional)
+COPY reports ./reports
 
 USER app
 EXPOSE 8501
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"
-CMD ["streamlit", "run", "apps/predict_app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
+CMD ["streamlit", "run", "apps/app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]

@@ -79,14 +79,16 @@ def ood_metrics(in_dist: np.ndarray, out_dist: np.ndarray, threshold: float) -> 
     }
 
 
-def plot_confusion_matrix(cm, labels, title="Confusion matrix", path=None):
+def plot_confusion_matrix(
+    cm, labels, title="Confusion matrix", path=None, xlabel="Predicted", ylabel="True", colorbar=True, figsize=(6.4, 5.2)
+):
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     cm = np.asarray(cm)
-    fig, ax = plt.subplots(figsize=(6.4, 5.2))
+    fig, ax = plt.subplots(figsize=figsize)
     im = ax.imshow(cm, cmap="Blues")
     ax.set_xticks(range(len(labels)), labels, rotation=35, ha="right")
     ax.set_yticks(range(len(labels)), labels)
@@ -94,10 +96,12 @@ def plot_confusion_matrix(cm, labels, title="Confusion matrix", path=None):
     for i in range(cm.shape[0]):
         for j in range(cm.shape[1]):
             ax.text(j, i, int(cm[i, j]), ha="center", va="center", color="white" if cm[i, j] > thresh else "black")
-    ax.set_xlabel("Predicted")
-    ax.set_ylabel("True")
-    ax.set_title(title)
-    fig.colorbar(im, ax=ax, fraction=0.046)
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    if title:
+        ax.set_title(title, loc="left", fontsize=11)
+    if colorbar:
+        fig.colorbar(im, ax=ax, fraction=0.046)
     fig.tight_layout()
     if path:
         fig.savefig(path, dpi=130)

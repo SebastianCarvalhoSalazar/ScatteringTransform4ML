@@ -21,7 +21,7 @@ Todas las cifras de este documento salen de ejecuciones reales en este repositor
 | Reproducibilidad | split sin semilla + PCA aleatorizado sin semilla | determinista (verificado por prueba) |
 | Métricas por clase | **mal etiquetadas** | correctas (prueba de regresión) |
 | App de inferencia en un clon limpio | imagen similar apuntaba a rutas Windows inexistentes | miniaturas embebidas en el modelo |
-| Pruebas / CI / empaquetado | ninguno | 28 pruebas · CI · paquete · Docker validado |
+| Pruebas / CI / empaquetado | ninguno | 30 pruebas · CI · paquete · Docker validado |
 
 Hallazgos críticos corregidos: métricas por clase atribuidas a la clase equivocada (H1), pipeline no
 reproducible (H2, H3), la app de inferencia dependía de archivos no versionados (H4) y el notebook de
@@ -258,7 +258,7 @@ La tasa de falsas alarmas observada (8.8 %, 7/80) supera el 5 % nominal: el umbr
 $ ruff check src tests apps scripts
 All checks passed!
 $ pytest
-28 passed in 55.41s
+28 passed in 55.41s   # (30 tras el rediseño del frontend: ver FRONTEND_AUDIT.md)
 ```
 
 Cobertura funcional: preprocesado (contrato, escalado por dtype, color, errores), índice y split

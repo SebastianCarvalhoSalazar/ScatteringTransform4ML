@@ -9,7 +9,9 @@ CI y una imagen Docker.
 > 📋 **Auditoría técnica completa** (diagnóstico inicial, hallazgos con evidencia, experimentos, mejoras
 > y roadmap): [`docs/AUDIT.md`](docs/AUDIT.md) · **Arquitectura y diagramas**: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
-![App de predicción](docs/assets/predict_app_overview.png)
+![Interfaz: clasificar imágenes](docs/assets/ui_predict_summary.png)
+
+> 🖥️ Interfaz: [`docs/FRONTEND_AUDIT.md`](docs/FRONTEND_AUDIT.md) documenta la auditoría UX/UI y el rediseño de la app.
 
 <!-- RESULTS-START -->
 ### Resultados (verificados, `reports/experiments/results.json`)
@@ -35,7 +37,7 @@ CI y una imagen Docker.
 1. [Qué hace y cómo funciona](#1-qué-hace-y-cómo-funciona)
 2. [Instalación](#2-instalación)
 3. [Uso end-to-end](#3-uso-end-to-end)
-4. [Las apps](#4-las-apps)
+4. [La aplicación web](#4-la-aplicación-web)
 5. [Estructura del repositorio](#5-estructura-del-repositorio)
 6. [Configuración](#6-configuración)
 7. [Artefactos del modelo](#7-artefactos-del-modelo)
@@ -77,7 +79,7 @@ flowchart LR
 
 > ¿Por qué no basta la probabilidad? Una imagen de pana (dataset KTH-TIPS, nunca vista) recibe
 > "Pearlsugar" con **100 %** de probabilidad; el detector OOD la marca correctamente como fuera de
-> distribución. Ver captura en [§4](#4-las-apps) y el análisis en [`docs/AUDIT.md`](docs/AUDIT.md).
+> distribución. Ver captura en [§4](#4-la-aplicación-web) y el análisis en [`docs/AUDIT.md`](docs/AUDIT.md).
 
 ## 2. Instalación
 
@@ -122,8 +124,7 @@ wst4ml predict --model models/kyberge foto1.jpg foto2.png
 wst4ml experiment --config configs/kyberge.toml --output reports/experiments --n-jobs 4
 
 # 5) Apps
-streamlit run apps/predict_app.py      # inferencia
-streamlit run apps/train_app.py        # entrenamiento interactivo
+streamlit run apps/app.py              # UI multipágina: clasificar · modelo y evaluación · entrenar
 ```
 
 Uso como librería:
@@ -141,41 +142,66 @@ Para reproducir el **modelo original (v1)** — 1-NN coseno sobre intensidades s
 predicciones coinciden al 100 % con el código original (ver auditoría):
 `wst4ml train --config configs/kyberge_v1_original.toml`.
 
-## 4. Las apps
+## 4. La aplicación web
 
-### App de predicción (`apps/predict_app.py`)
+Una sola app Streamlit multipágina: `streamlit run apps/app.py` → <http://localhost:8501>.
+La barra lateral contiene la navegación y el **modelo activo**, compartido por todas las páginas
+(cualquier carpeta de `models/` con `metadata.json`). `apps/predict_app.py` y `apps/train_app.py`
+siguen funcionando como entradas que abren la app en la página correspondiente.
 
-- Selector de **artefacto** (cualquier carpeta de `models/` con `metadata.json`) y ficha del modelo.
-- Subida de una o varias imágenes, o el interruptor **"Usar ejemplos del split de test"** (imágenes
-  nunca vistas en el entrenamiento) para probarla sin archivos propios.
-- Por imagen: etiqueta, probabilidad, tabla de probabilidades por clase, alerta **dentro/fuera de
-  distribución** y las *k* referencias más similares con su distancia coseno.
-- **Mapa PCA** (PC1 vs PC2) con las referencias por clase y las imágenes actuales (★).
-- Historial de predicciones de la sesión.
+### Clasificar imágenes (`/`)
 
-| Ejemplos del split de test | Imagen de otro dataset (OOD) + imagen del dominio |
+1. Elige el **origen**: *Ejemplos de test* (imágenes nunca vistas en el entrenamiento, con su etiqueta
+   real) o *Mis imágenes* (subida múltiple de JPG/PNG/BMP/TIFF).
+2. Lee el **resumen**: imágenes analizadas, cuántas **requieren revisión** (fuera de distribución),
+   confianza media de las fiables y aciertos (si hay etiqueta real), más una alerta global.
+3. Usa las pestañas:
+   - **Resumen**: tabla de decisión (miniatura, predicción, probabilidad, estado, score OOD, referencia
+     más parecida), con las imágenes que requieren revisión primero y descarga en CSV.
+   - **Detalle por imagen**: predicción, estado *Fiable*/*Revisar*, top-3 de probabilidades y las
+     referencias de entrenamiento más parecidas.
+   - **Espacio de características**: mapa PCA de las referencias con las imágenes analizadas (★).
+   - **Historial** de la sesión (descargable).
+
+| Resumen de un lote | Imagen ajena detectada (detalle) |
 |---|---|
-| ![predict full](docs/assets/predict_app_full.png) | ![predict ood](docs/assets/predict_app_upload_ood.png) |
+| ![resumen](docs/assets/ui_predict_summary.png) | ![ood](docs/assets/ui_predict_ood_detail.png) |
 
-### App de entrenamiento (`apps/train_app.py`)
+### Modelo y evaluación (`/modelo`)
 
-Permite elegir carpeta del ZIP, clases, proporción de test, semilla, cabeza (`logreg`/`knn`), J, L,
-componentes PCA, C, k y aumento diédrico; entrena, muestra accuracy con IC 95 % de Wilson, macro-F1,
-ECE, matriz de confusión, métricas por clase y predicciones de test, y guarda el modelo en
-`models/<nombre>` (no sobrescribe uno existente salvo que se marque explícitamente).
+Estado del modelo activo: integridad verificada (SHA-256), KPIs (exactitud en test con IC 95 %,
+macro-F1, calibración ECE, umbral OOD, imágenes de referencia) y tres pestañas: **Rendimiento en
+test** (matriz de confusión, métricas por clase, fiabilidad y casos a revisar), **Robustez y
+experimentos** (tabla v1 frente a v2 y figuras de la auditoría) y **Ficha técnica** (pipeline, clases,
+entorno, descarga de `config.toml` y `metadata.json`).
 
-| Configuración | Resultados tras entrenar |
+| Rendimiento | Robustez y experimentos |
 |---|---|
-| ![train config](docs/assets/train_app_config.png) | ![train results](docs/assets/train_app_results.png) |
+| ![modelo](docs/assets/ui_model.png) | ![experimentos](docs/assets/ui_model_experiments.png) |
 
-Las capturas se generan con `scripts/capture_screenshots.py` (Playwright) sobre las apps en ejecución.
+### Entrenar modelo (`/entrenar`)
+
+Configuración en cuatro bloques (**Datos** · **Representación** · **Clasificador** · **Salida**) con
+validación en línea y tiempo estimado (inmediato si los coeficientes scattering ya están en caché).
+Tras entrenar, los resultados permanecen en pantalla: KPIs, matriz de confusión, métricas por clase,
+errores y alertas, predicciones y la configuración TOML para reproducirlo desde la CLI. El botón
+**Usar este modelo** lo activa y abre la página de clasificación. No sobrescribe un modelo existente
+salvo que se marque explícitamente.
+
+| Resultados del entrenamiento | Móvil (390 px) |
+|---|---|
+| ![train](docs/assets/ui_train_results.png) | ![móvil](docs/assets/ui_mobile_predict.png) |
+
+Las capturas se regeneran con `make screenshots` (Playwright; la app debe estar en marcha en `:8501`),
+que además recorre los flujos principales como verificación visual end-to-end.
 
 ## 5. Estructura del repositorio
 
 ```text
 ├── src/wst4ml/           paquete: config, preprocessing, data, features, model, evaluation,
 │                         pipeline, experiments, ui, cli
-├── apps/                 predict_app.py · train_app.py (Streamlit)
+├── apps/                 app.py (UI multipágina) · views/ (páginas) · predict_app.py · train_app.py
+├── .streamlit/           config.toml (tema y opciones del servidor)
 ├── configs/              kyberge.toml (v2, por defecto) · kyberge_v1_original.toml · kth_tips.toml
 ├── data/raw/             imagedatabase.zip (datos versionados) — data/processed/ es caché (git-ignored)
 ├── models/kyberge/       artefacto entrenado: model.npz · metadata.json · split.csv
@@ -184,7 +210,7 @@ Las capturas se generan con `scripts/capture_screenshots.py` (Playwright) sobre 
 ├── notebooks/            01 audio 1D (MFCC vs Scattering1D) · 02 texturas 2D · 03 digits (históricos)
 ├── tests/                pruebas unitarias (datos sintéticos) e integración (marcadas `slow`)
 ├── scripts/              capture_screenshots.py
-├── docs/                 AUDIT.md · ARCHITECTURE.md · assets/
+├── docs/                 AUDIT.md · ARCHITECTURE.md · FRONTEND_AUDIT.md · assets/
 ├── Dockerfile · Makefile · .github/workflows/ci.yml
 └── pyproject.toml · requirements.txt · requirements-dev.txt
 ```
@@ -223,7 +249,7 @@ rango producen error). `configs/kyberge.toml`:
 
 ```bash
 pytest -m "not slow"     # 24 pruebas unitarias con datos sintéticos (~3 s)
-pytest                   # 28 en total: + integración (modelo publicado, dataset real, apps Streamlit)
+pytest                   # 30 en total: + integración (modelo publicado, dataset real, interfaz Streamlit)
 ruff check src tests apps
 ```
 
