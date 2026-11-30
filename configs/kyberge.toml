@@ -1,0 +1,29 @@
+# Default (v2) configuration: granular food textures (5 classes, 80 images each).
+# Relative paths are resolved from the repository root (run commands from there).
+output_dir = "models/kyberge"
+reports_dir = "reports/kyberge"
+cache_dir = "data/processed"
+n_jobs = 1
+
+[data]
+zip_path = "data/raw/imagedatabase.zip"
+dataset = "kyberge"
+classes = ["Lentils", "Oatmeal", "Pearlsugar", "Rice", "Sesameseeds"]
+image_size = 200
+test_size = 0.2
+seed = 42
+normalize = "per_image"  # zero mean / unit variance per image: brightness & contrast invariance
+augment = "none"         # "dihedral" adds 7 rotated/flipped views per training image (slower)
+
+[scattering]  # same values as the original application
+J = 6
+L = 6
+max_order = 2
+
+[model]
+head = "logreg"     # "knn" reproduces the original 1-NN cosine classifier
+n_components = 200
+C = 1.0
+k = 1               # only used by head = "knn"
+ood_quantile = 0.95
+calibration_folds = 5

@@ -175,3 +175,7 @@ cython_debug/
 **/__pycache__/
 **/extracted_images/
 **/processed_data/
+# wst4ml
+data/processed/
+reports/**/scratch/
+.streamlit/secrets.toml

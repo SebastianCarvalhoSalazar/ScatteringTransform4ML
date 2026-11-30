@@ -1,0 +1,19 @@
+# Streamlit configuration for the WST4ML front-end (read when launched from the repo root).
+[theme]
+base = "light"
+primaryColor = "#257de0"          # same blue as the charts (categorical slot 1)
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f6f9"
+textColor = "#191919"
+font = "sans serif"
+
+[client]
+toolbarMode = "viewer"            # hide developer options and the Deploy button
+showErrorDetails = false
+
+[server]
+maxUploadSize = 20                # MB per uploaded file
+headless = true
+
+[browser]
+gatherUsageStats = false

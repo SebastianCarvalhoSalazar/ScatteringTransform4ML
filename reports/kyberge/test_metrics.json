@@ -1,0 +1,110 @@
+{
+  "n": 80,
+  "accuracy": 1.0,
+  "balanced_accuracy": 1.0,
+  "macro_f1": 1.0,
+  "labels": [
+    "Lentils",
+    "Oatmeal",
+    "Pearlsugar",
+    "Rice",
+    "Sesameseeds"
+  ],
+  "per_class": {
+    "Lentils": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 16.0
+    },
+    "Oatmeal": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 16.0
+    },
+    "Pearlsugar": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 16.0
+    },
+    "Rice": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 16.0
+    },
+    "Sesameseeds": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 16.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 80.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 80.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      16,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      16,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      16,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      16,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      16
+    ]
+  ],
+  "accuracy_ci95_wilson": [
+    0.954180263735425,
+    1.0
+  ],
+  "calibration": {
+    "ece": 0.0022650705024187534,
+    "brier": 7.185722998159884e-05,
+    "log_loss": 0.0022846245335917557,
+    "mean_confidence": 0.9977349294975812
+  },
+  "test_flagged_ood_rate": 0.0875,
+  "timing_seconds": {
+    "features": 73.67,
+    "fit_and_calibration": 2.32
+  }
+}

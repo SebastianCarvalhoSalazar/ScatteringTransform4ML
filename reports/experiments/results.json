@@ -1,0 +1,448 @@
+{
+  "config": {
+    "data": {
+      "zip_path": "data/raw/imagedatabase.zip",
+      "dataset": "kyberge",
+      "classes": [
+        "Lentils",
+        "Oatmeal",
+        "Pearlsugar",
+        "Rice",
+        "Sesameseeds"
+      ],
+      "image_size": 200,
+      "test_size": 0.2,
+      "seed": 42,
+      "normalize": "per_image",
+      "augment": "none"
+    },
+    "scattering": {
+      "J": 6,
+      "L": 6,
+      "max_order": 2
+    },
+    "model": {
+      "head": "logreg",
+      "n_components": 200,
+      "C": 1.0,
+      "k": 1,
+      "ood_quantile": 0.95,
+      "calibration_folds": 5
+    },
+    "output_dir": "models/kyberge",
+    "reports_dir": "reports/kyberge",
+    "cache_dir": "data/processed",
+    "n_jobs": 4
+  },
+  "protocol": {
+    "dataset": "kyberge",
+    "n_train": 320,
+    "n_test": 80,
+    "cv": "RepeatedStratifiedKFold(n_splits=5, n_repeats=5, random_state=42) on the train split",
+    "features_for_model_comparison": "normalize=per_image"
+  },
+  "model_comparison": {
+    "PCA200 + 1-NN cosine (v1, original)": {
+      "mean": 0.929375,
+      "std": 0.02821167200823092,
+      "ci95_low": 0.9183160245727734,
+      "ci95_high": 0.9404339754272265,
+      "n_folds": 25,
+      "seconds": 29.82
+    },
+    "PCA200 + logistic regression (v2, production)": {
+      "mean": 1.0,
+      "std": 0.0,
+      "ci95_low": 1.0,
+      "ci95_high": 1.0,
+      "n_folds": 25,
+      "log_loss": 0.004701010541036612,
+      "seconds": 12.83
+    },
+    "PCA200 + 3-NN cosine": {
+      "mean": 0.9225,
+      "std": 0.027243118397129208,
+      "ci95_low": 0.9118206975883253,
+      "ci95_high": 0.9331793024116747,
+      "n_folds": 25,
+      "seconds": 21.97
+    },
+    "PCA200 + 5-NN cosine": {
+      "mean": 0.920625,
+      "std": 0.03372973928894203,
+      "ci95_low": 0.9074029421987347,
+      "ci95_high": 0.9338470578012653,
+      "n_folds": 25,
+      "seconds": 55.1
+    },
+    "PCA200 + 1-NN euclidean": {
+      "mean": 0.904375,
+      "std": 0.03135399363185919,
+      "ci95_low": 0.8920842344963112,
+      "ci95_high": 0.9166657655036888,
+      "n_folds": 25,
+      "seconds": 25.09
+    },
+    "no PCA + 1-NN cosine": {
+      "mean": 0.925625,
+      "std": 0.03035167142569472,
+      "ci95_low": 0.9137271448011277,
+      "ci95_high": 0.9375228551988724,
+      "n_folds": 25,
+      "seconds": 0.79
+    },
+    "log-scattering + PCA200 + 1-NN cosine": {
+      "mean": 0.92625,
+      "std": 0.026114481534836823,
+      "ci95_low": 0.9160131232383439,
+      "ci95_high": 0.9364868767616561,
+      "n_folds": 25,
+      "seconds": 26.54
+    },
+    "no PCA + logistic regression": {
+      "mean": 0.996875,
+      "std": 0.00637887953849786,
+      "ci95_low": 0.9943744792209088,
+      "ci95_high": 0.9993755207790911,
+      "n_folds": 25,
+      "log_loss": 0.01801930848937757,
+      "seconds": 19.28
+    },
+    "no PCA + linear SVM (C=0.01)": {
+      "mean": 0.994375,
+      "std": 0.010937500000000001,
+      "ci95_low": 0.9900875,
+      "ci95_high": 0.9986625,
+      "n_folds": 25,
+      "seconds": 9.44
+    },
+    "no PCA + RBF SVM (C=10)": {
+      "mean": 0.9975,
+      "std": 0.005846339666834284,
+      "ci95_low": 0.9952082348506011,
+      "ci95_high": 0.999791765149399,
+      "n_folds": 25,
+      "seconds": 6.11
+    }
+  },
+  "normalization": {
+    "none — v2 head": {
+      "mean": 1.0,
+      "std": 0.0,
+      "ci95_low": 1.0,
+      "ci95_high": 1.0,
+      "n_folds": 25,
+      "log_loss": 0.004312597652861281
+    },
+    "none — v1 head": {
+      "mean": 0.935625,
+      "std": 0.03135399363185919,
+      "ci95_low": 0.9233342344963112,
+      "ci95_high": 0.9479157655036888,
+      "n_folds": 25
+    },
+    "per_image — v2 head": {
+      "mean": 1.0,
+      "std": 0.0,
+      "ci95_low": 1.0,
+      "ci95_high": 1.0,
+      "n_folds": 25,
+      "log_loss": 0.004701010541036612
+    },
+    "per_image — v1 head": {
+      "mean": 0.929375,
+      "std": 0.02821167200823092,
+      "ci95_low": 0.9183160245727734,
+      "ci95_high": 0.9404339754272265,
+      "n_folds": 25
+    }
+  },
+  "scattering_configs": {
+    "J=6, L=6": {
+      "mean": 1.0,
+      "std": 0.0,
+      "ci95_low": 1.0,
+      "ci95_high": 1.0,
+      "n_folds": 25,
+      "log_loss": 0.004701013382670151,
+      "n_features": 5193,
+      "seconds": 108.8
+    },
+    "J=6, L=8": {
+      "mean": 1.0,
+      "std": 0.0,
+      "ci95_low": 1.0,
+      "ci95_high": 1.0,
+      "n_folds": 25,
+      "log_loss": 0.005815623202472063,
+      "n_features": 9081,
+      "seconds": 179.9
+    },
+    "J=5, L=6": {
+      "mean": 0.998125,
+      "std": 0.005182226234930312,
+      "ci95_low": 0.9960935673159074,
+      "ci95_high": 1.0001564326840928,
+      "n_folds": 25,
+      "log_loss": 0.006512668972828019,
+      "n_features": 14076,
+      "seconds": 49.3
+    },
+    "J=5, L=8": {
+      "mean": 0.996875,
+      "std": 0.00637887953849786,
+      "ci95_low": 0.9943744792209088,
+      "ci95_high": 0.9993755207790911,
+      "n_folds": 25,
+      "log_loss": 0.008564825786775082,
+      "n_features": 24516,
+      "seconds": 101.1
+    },
+    "J=4, L=8": {
+      "mean": 0.993125,
+      "std": 0.01016626109163705,
+      "ci95_low": 0.9891398256520784,
+      "ci95_high": 0.9971101743479217,
+      "n_folds": 25,
+      "log_loss": 0.038114663948649416,
+      "n_features": 60048,
+      "seconds": 124.9
+    }
+  },
+  "learning_curve": {
+    "PCA200 + 1-NN cosine (v1, original)": {
+      "4": {
+        "mean": 0.89,
+        "std": 0.038134817724969745,
+        "ci95_low": 0.8750511514518119,
+        "ci95_high": 0.9049488485481881,
+        "n_folds": 25
+      },
+      "8": {
+        "mean": 0.90125,
+        "std": 0.04151665704870757,
+        "ci95_low": 0.8849754704369066,
+        "ci95_high": 0.9175245295630934,
+        "n_folds": 25
+      },
+      "16": {
+        "mean": 0.91875,
+        "std": 0.04009063624567878,
+        "ci95_low": 0.9030344705916938,
+        "ci95_high": 0.9344655294083061,
+        "n_folds": 25
+      },
+      "32": {
+        "mean": 0.916875,
+        "std": 0.035147568372506224,
+        "ci95_low": 0.9030971531979776,
+        "ci95_high": 0.9306528468020224,
+        "n_folds": 25
+      },
+      "64": {
+        "mean": 0.925,
+        "std": 0.02551551815399144,
+        "ci95_low": 0.9149979168836354,
+        "ci95_high": 0.9350020831163647,
+        "n_folds": 25
+      }
+    },
+    "PCA200 + logistic regression (v2, production)": {
+      "4": {
+        "mean": 0.939375,
+        "std": 0.0240035804620894,
+        "ci95_low": 0.9299655964588609,
+        "ci95_high": 0.948784403541139,
+        "n_folds": 25
+      },
+      "8": {
+        "mean": 0.98125,
+        "std": 0.014263608268363702,
+        "ci95_low": 0.9756586655588014,
+        "ci95_high": 0.9868413344411985,
+        "n_folds": 25
+      },
+      "16": {
+        "mean": 0.995,
+        "std": 0.00869963181692191,
+        "ci95_low": 0.9915897443277666,
+        "ci95_high": 0.9984102556722334,
+        "n_folds": 25
+      },
+      "32": {
+        "mean": 0.999375,
+        "std": 0.003125,
+        "ci95_low": 0.99815,
+        "ci95_high": 1.0006,
+        "n_folds": 25
+      },
+      "64": {
+        "mean": 1.0,
+        "std": 0.0,
+        "ci95_low": 1.0,
+        "ci95_high": 1.0,
+        "n_folds": 25
+      }
+    }
+  },
+  "duplicates": {
+    "n_exact_duplicate_groups": 0,
+    "exact_duplicate_groups": [],
+    "test_to_train_max_pixel_corr": {
+      "mean": 0.08520647138357162,
+      "max": 0.14372505247592926
+    },
+    "n_test_with_corr_above_0.90": 0
+  },
+  "held_out_test": {
+    "v1": {
+      "accuracy": 0.9375,
+      "balanced_accuracy": 0.9375,
+      "macro_f1": 0.9359272235539983,
+      "accuracy_ci95_wilson": [
+        0.8618967084664824,
+        0.9730110223020145
+      ],
+      "calibration": {
+        "ece": 0.0625,
+        "brier": 0.125,
+        "log_loss": 2.1586735246819178,
+        "mean_confidence": 1.0
+      }
+    },
+    "v2": {
+      "accuracy": 1.0,
+      "balanced_accuracy": 1.0,
+      "macro_f1": 1.0,
+      "accuracy_ci95_wilson": [
+        0.954180263735425,
+        1.0
+      ],
+      "calibration": {
+        "ece": 0.0022650705024187534,
+        "brier": 7.185722998159884e-05,
+        "log_loss": 0.0022846245335917557,
+        "mean_confidence": 0.9977349294975812
+      }
+    }
+  },
+  "ood": {
+    "ood_dataset": "kth_tips",
+    "cosine_nn_v1": {
+      "auroc": 0.5290432098765433,
+      "threshold": 0.598874958313661,
+      "in_distribution_flagged_rate": 0.05,
+      "out_of_distribution_detected_rate": 0.02962962962962963,
+      "n_in": 80,
+      "n_out": 405
+    },
+    "mahalanobis_v2": {
+      "auroc": 0.9942592592592593,
+      "threshold": 11.705011838835391,
+      "in_distribution_flagged_rate": 0.0875,
+      "out_of_distribution_detected_rate": 0.980246913580247,
+      "n_in": 80,
+      "n_out": 405
+    }
+  },
+  "robustness": {
+    "PCA200 + 1-NN cosine (v1, original)": {
+      "none": {
+        "accuracy": 0.9375,
+        "flagged_ood_rate": 0.0875
+      },
+      "horizontal flip": {
+        "accuracy": 0.85,
+        "flagged_ood_rate": 0.3
+      },
+      "rotate 90°": {
+        "accuracy": 0.7375,
+        "flagged_ood_rate": 0.35
+      },
+      "rotate 30°": {
+        "accuracy": 0.7875,
+        "flagged_ood_rate": 0.0875
+      },
+      "brightness ×0.7": {
+        "accuracy": 0.2,
+        "flagged_ood_rate": 0.95
+      },
+      "brightness +0.1": {
+        "accuracy": 0.9375,
+        "flagged_ood_rate": 0.0375
+      },
+      "contrast ×0.5": {
+        "accuracy": 0.2,
+        "flagged_ood_rate": 1.0
+      },
+      "gaussian noise σ=0.05": {
+        "accuracy": 0.85,
+        "flagged_ood_rate": 0.05
+      },
+      "gaussian blur σ=1.5": {
+        "accuracy": 0.2,
+        "flagged_ood_rate": 0.7625
+      },
+      "JPEG quality 20": {
+        "accuracy": 0.9375,
+        "flagged_ood_rate": 0.1
+      },
+      "zoom ×1.25 (centre crop)": {
+        "accuracy": 0.375,
+        "flagged_ood_rate": 0.125
+      }
+    },
+    "PCA200 + logistic regression (v2, production)": {
+      "none": {
+        "accuracy": 1.0,
+        "flagged_ood_rate": 0.0875
+      },
+      "horizontal flip": {
+        "accuracy": 1.0,
+        "flagged_ood_rate": 0.2625
+      },
+      "rotate 90°": {
+        "accuracy": 0.975,
+        "flagged_ood_rate": 0.3125
+      },
+      "rotate 30°": {
+        "accuracy": 1.0,
+        "flagged_ood_rate": 0.125
+      },
+      "brightness ×0.7": {
+        "accuracy": 1.0,
+        "flagged_ood_rate": 0.0875
+      },
+      "brightness +0.1": {
+        "accuracy": 1.0,
+        "flagged_ood_rate": 0.0625
+      },
+      "contrast ×0.5": {
+        "accuracy": 1.0,
+        "flagged_ood_rate": 0.0875
+      },
+      "gaussian noise σ=0.05": {
+        "accuracy": 0.825,
+        "flagged_ood_rate": 0.0125
+      },
+      "gaussian blur σ=1.5": {
+        "accuracy": 0.425,
+        "flagged_ood_rate": 0.0625
+      },
+      "JPEG quality 20": {
+        "accuracy": 1.0,
+        "flagged_ood_rate": 0.15
+      },
+      "zoom ×1.25 (centre crop)": {
+        "accuracy": 0.8375,
+        "flagged_ood_rate": 0.125
+      }
+    }
+  },
+  "latency": {
+    "scattering_ms_per_image": 163.0,
+    "head_retrieval_ood_ms_per_image": 0.716,
+    "cold_start_seconds_incl_filter_bank": 14.3
+  },
+  "total_seconds": 2352.9
+}
